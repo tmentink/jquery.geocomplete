@@ -213,6 +213,12 @@
         Object.values(Properties$1).forEach(function (prop) {
           _this[prop] = placeResult[prop];
         });
+        if (this.utc_offset_minutes == null) {
+          var legacy = Object.getOwnPropertyDescriptor(placeResult, 'utc_offset');
+          if (legacy && Number.isFinite(legacy.value)) {
+            this.utc_offset_minutes = legacy.value;
+          }
+        }
         this.utc_offset = this.utc_offset_minutes;
       }
     }

@@ -52,6 +52,16 @@ class PlaceResult {
       Object.values(Properties).forEach(prop => {
         this[prop] = placeResult[prop]
       })
+      // Saved results may have a plain value. Never invoke Google's old getter.
+      if (this.utc_offset_minutes == null) {
+        const legacy = Object.getOwnPropertyDescriptor(
+          placeResult,
+          'utc_offset'
+        )
+        if (legacy && Number.isFinite(legacy.value)) {
+          this.utc_offset_minutes = legacy.value
+        }
+      }
       this.utc_offset = this.utc_offset_minutes
     }
   }
