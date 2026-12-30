@@ -29,9 +29,14 @@ const Properties = {
   TYPES: 'types',
   URL: 'url',
   USER_RATINGS_TOTAL: 'user_ratings_total',
-  UTC_OFFSET: 'utc_offset',
+  UTC_OFFSET_MINUTES: 'utc_offset_minutes',
   VICINITY: 'vicinity',
   WEBSITE: 'website',
+}
+
+// Keep existing form queries working without reading Google's deprecated field.
+const PropertyAliases = {
+  UTC_OFFSET: Properties.UTC_OFFSET_MINUTES,
 }
 
 // ----------------------------------------------------------------------
@@ -43,10 +48,22 @@ class PlaceResult {
     this.isEmpty = isEmptyResult(placeResult)
     this.timestamp = new Date().toString()
 
-    if (!this.isEmpty)
+    if (!this.isEmpty) {
       Object.values(Properties).forEach(prop => {
         this[prop] = placeResult[prop]
       })
+      // Saved results may have a plain value. Never invoke Google's old getter.
+      if (this.utc_offset_minutes == null) {
+        const legacy = Object.getOwnPropertyDescriptor(
+          placeResult,
+          'utc_offset'
+        )
+        if (legacy && Number.isFinite(legacy.value)) {
+          this.utc_offset_minutes = legacy.value
+        }
+      }
+      this.utc_offset = this.utc_offset_minutes
+    }
   }
 
   // --------------------------------------------------------------------
@@ -118,7 +135,10 @@ function lookupFormat(query) {
 }
 
 function lookupProperty(query) {
-  return lookup({ obj: Properties, query })
+  return (
+    lookup({ obj: Properties, query }) ||
+    lookup({ obj: PropertyAliases, query })
+  )
 }
 
 export { PlaceResult }
