@@ -46,6 +46,10 @@ The data attribute will be used to lookup the value once a place has been select
 
 Capitalization, spaces and underscores do not affect any internal lookups
 
+For the UTC offset in minutes, use `data-geocomplete="utc_offset_minutes"`.
+If you specify `fields`, request `utc_offset_minutes` from Google.
+Existing `data-geocomplete="utc_offset"` inputs still work as an alias.
+
 ```html
 <div id="myForm">
   <input id="myInput" data-geocomplete="street address" />

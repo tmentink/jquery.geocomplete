@@ -195,9 +195,12 @@
     TYPES: 'types',
     URL: 'url',
     USER_RATINGS_TOTAL: 'user_ratings_total',
-    UTC_OFFSET: 'utc_offset',
+    UTC_OFFSET_MINUTES: 'utc_offset_minutes',
     VICINITY: 'vicinity',
     WEBSITE: 'website'
+  };
+  var PropertyAliases = {
+    UTC_OFFSET: Properties$1.UTC_OFFSET_MINUTES
   };
   var PlaceResult =
   function () {
@@ -206,9 +209,12 @@
       _classCallCheck(this, PlaceResult);
       this.isEmpty = isEmptyResult(placeResult);
       this.timestamp = new Date().toString();
-      if (!this.isEmpty) Object.values(Properties$1).forEach(function (prop) {
-        _this[prop] = placeResult[prop];
-      });
+      if (!this.isEmpty) {
+        Object.values(Properties$1).forEach(function (prop) {
+          _this[prop] = placeResult[prop];
+        });
+        this.utc_offset = this.utc_offset_minutes;
+      }
     }
     _createClass(PlaceResult, [{
       key: "getComponentValue",
@@ -280,6 +286,9 @@
   function lookupProperty(query) {
     return lookup({
       obj: Properties$1,
+      query: query
+    }) || lookup({
+      obj: PropertyAliases,
       query: query
     });
   }
